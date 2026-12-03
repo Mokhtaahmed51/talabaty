@@ -1,0 +1,6 @@
+{
+  "name": "سفرة",
+  "description": "منصة سفرة للأكل البيتي: اطلب من مطابخ جيرانك، افتح مطبخك المنزلي، أو وصّل الطلبات كمندوب مستقل.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

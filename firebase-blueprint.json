@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with selected Arab country, city, district, saved address, phone, and active marketplace role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "countryName": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "city": { "type": "string" },
+        "district": { "type": "string" },
+        "address": { "type": "string" },
+        "activeRole": { "type": "string", "enum": ["customer", "kitchen", "courier", "admin"] },
+        "onboardingDone": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "countryCode", "countryName", "currencyCode", "city", "activeRole", "onboardingDone", "createdAt", "updatedAt"]
+    },
+    "FavoriteKitchen": {
+      "title": "FavoriteKitchen",
+      "description": "User favorite kitchen bookmark.",
+      "type": "object",
+      "properties": {
+        "kitchenId": { "type": "string" },
+        "kitchenName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kitchenId", "kitchenName", "createdAt"]
+    },
+    "Kitchen": {
+      "title": "Kitchen",
+      "description": "Home cook storefront listed on Sofra.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "city": { "type": "string" },
+        "district": { "type": "string" },
+        "pickupArea": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "open": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "prepMinutesMin": { "type": "integer" },
+        "prepMinutesMax": { "type": "integer" },
+        "deliveryFee": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "imageKey": { "type": "string" },
+        "imageUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "description", "countryCode", "city", "district", "pickupArea", "status", "open", "verified", "prepMinutesMin", "prepMinutesMax", "deliveryFee", "rating", "reviewCount", "imageKey", "createdAt", "updatedAt"]
+    },
+    "Dish": {
+      "title": "Dish",
+      "description": "Home-cooked meal item belonging to a kitchen.",
+      "type": "object",
+      "properties": {
+        "kitchenId": { "type": "string" },
+        "kitchenName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "ingredients": { "type": "string" },
+        "allergens": { "type": "string" },
+        "category": { "type": "string", "enum": ["meals", "pastries", "desserts"] },
+        "price": { "type": "number" },
+        "availableQuantity": { "type": "integer" },
+        "portionSize": { "type": "string" },
+        "prepMinutes": { "type": "integer" },
+        "available": { "type": "boolean" },
+        "imageKey": { "type": "string" },
+        "imageUri": { "type": "string" },
+        "rating": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kitchenId", "kitchenName", "ownerId", "name", "description", "category", "price", "availableQuantity", "portionSize", "prepMinutes", "available", "imageKey", "rating", "createdAt", "updatedAt"]
+    },
+    "SofraOrder": {
+      "title": "SofraOrder",
+      "description": "Customer order lifecycle across customer, kitchen owner, and courier.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "kitchenId": { "type": "string" },
+        "kitchenName": { "type": "string" },
+        "kitchenOwnerId": { "type": "string" },
+        "kitchenAddress": { "type": "string" },
+        "courierId": { "type": "string" },
+        "courierName": { "type": "string" },
+        "courierPhone": { "type": "string" },
+        "items": { "type": "array" },
+        "deliveryAddress": { "type": "string" },
+        "district": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "card"] },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "pickup"] },
+        "promoCode": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "serviceFee": { "type": "number" },
+        "discount": { "type": "number" },
+        "total": { "type": "number" },
+        "courierNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "preparing", "ready", "picked_up", "delivered", "cancelled"] },
+        "dispatchOpen": { "type": "boolean" },
+        "handoverPin": { "type": "string" },
+        "courierProgress": { "type": "number" },
+        "rated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerId", "customerName", "kitchenId", "kitchenName", "kitchenOwnerId", "kitchenAddress", "items", "deliveryAddress", "district", "paymentMethod", "fulfillmentType", "subtotal", "deliveryFee", "serviceFee", "discount", "total", "status", "dispatchOpen", "handoverPin", "courierProgress", "rated", "createdAt", "updatedAt"]
+    },
+    "OrderMessage": {
+      "title": "OrderMessage",
+      "description": "In-app chat message scoped to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["customer", "kitchen", "courier", "admin"] },
+        "text": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "senderId", "senderName", "senderRole", "text", "participantUids", "createdAt"]
+    },
+    "CourierProfile": {
+      "title": "CourierProfile",
+      "description": "Independent courier profile, availability, and earnings summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "vehicleType": { "type": "string", "enum": ["bicycle", "motorcycle", "car"] },
+        "workZone": { "type": "string" },
+        "online": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "onTimePercent": { "type": "integer" },
+        "rating": { "type": "number" },
+        "totalDeliveries": { "type": "integer" },
+        "walletBalance": { "type": "number" },
+        "codToSettle": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "vehicleType", "workZone", "online", "verified", "onTimePercent", "rating", "totalDeliveries", "walletBalance", "codToSettle", "createdAt", "updatedAt"]
+    },
+    "KitchenReview": {
+      "title": "KitchenReview",
+      "description": "Customer rating and review for a delivered order.",
+      "type": "object",
+      "properties": {
+        "kitchenId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kitchenId", "orderId", "authorId", "authorName", "rating", "published", "createdAt"]
+    },
+    "PayoutRequest": {
+      "title": "PayoutRequest",
+      "description": "Withdrawal request recorded by a kitchen owner or courier.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["kitchen", "courier"] },
+        "amount": { "type": "number" },
+        "method": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "completed", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "amount", "method", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account, location, and active role."
+    },
+    "/users/{userId}/favorites/{kitchenId}": {
+      "schema": { "$ref": "#/entities/FavoriteKitchen" },
+      "description": "User favorite kitchens."
+    },
+    "/kitchens/{kitchenId}": {
+      "schema": { "$ref": "#/entities/Kitchen" },
+      "description": "Registered home kitchens."
+    },
+    "/dishes/{dishId}": {
+      "schema": { "$ref": "#/entities/Dish" },
+      "description": "Dishes published by home kitchens."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/SofraOrder" },
+      "description": "Orders connecting customers, kitchens, and couriers."
+    },
+    "/orders/{orderId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/OrderMessage" },
+      "description": "Realtime chat messages for an active order."
+    },
+    "/couriers/{courierId}": {
+      "schema": { "$ref": "#/entities/CourierProfile" },
+      "description": "Courier profiles and wallet counters."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/KitchenReview" },
+      "description": "Customer reviews for kitchens."
+    },
+    "/payouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/PayoutRequest" },
+      "description": "Kitchen and courier payout requests."
+    }
+  }
+}

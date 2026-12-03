@@ -1,0 +1,462 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             'email' in request.auth.token &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email.lower() == 'mokhtar51.ahmed51@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 8 &&
+             data.countryName is string && data.countryName.size() >= 1 && data.countryName.size() <= 40 &&
+             data.currencyCode is string && data.currencyCode.size() >= 1 && data.currencyCode.size() <= 12 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 50 &&
+             (!('district' in data) || (data.district is string && data.district.size() <= 60)) &&
+             (!('address' in data) || (data.address is string && data.address.size() <= 160)) &&
+             data.activeRole in ['customer', 'kitchen', 'courier', 'admin'] &&
+             data.onboardingDone is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFavoriteKitchen(data) {
+      return data.kitchenId is string && isValidId(data.kitchenId) &&
+             data.kitchenName is string && data.kitchenName.size() >= 1 && data.kitchenName.size() <= 80 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidKitchen(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 240 &&
+             data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 8 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 50 &&
+             data.district is string && data.district.size() >= 1 && data.district.size() <= 60 &&
+             data.pickupArea is string && data.pickupArea.size() >= 2 && data.pickupArea.size() <= 160 &&
+             data.status in ['active', 'paused'] &&
+             data.open is bool &&
+             data.verified is bool &&
+             data.prepMinutesMin is int && data.prepMinutesMin >= 5 && data.prepMinutesMin <= 120 &&
+             data.prepMinutesMax is int && data.prepMinutesMax >= data.prepMinutesMin && data.prepMinutesMax <= 180 &&
+             data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 200 &&
+             data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+             data.reviewCount is int && data.reviewCount >= 0 && data.reviewCount <= 100000 &&
+             data.imageKey is string && data.imageKey.size() <= 60 &&
+             (!('imageUri' in data) || (data.imageUri is string && data.imageUri.size() <= 300)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDish(data) {
+      return data.kitchenId is string && isValidId(data.kitchenId) &&
+             data.kitchenName is string && data.kitchenName.size() >= 2 && data.kitchenName.size() <= 80 &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 300 &&
+             (!('ingredients' in data) || (data.ingredients is string && data.ingredients.size() <= 200)) &&
+             (!('allergens' in data) || (data.allergens is string && data.allergens.size() <= 120)) &&
+             data.category in ['meals', 'pastries', 'desserts'] &&
+             data.price is number && data.price >= 1 && data.price <= 5000 &&
+             data.availableQuantity is int && data.availableQuantity >= 0 && data.availableQuantity <= 500 &&
+             data.portionSize is string && data.portionSize.size() >= 1 && data.portionSize.size() <= 40 &&
+             data.prepMinutes is int && data.prepMinutes >= 5 && data.prepMinutes <= 180 &&
+             data.available is bool &&
+             data.imageKey is string && data.imageKey.size() <= 60 &&
+             (!('imageUri' in data) || (data.imageUri is string && data.imageUri.size() <= 300)) &&
+             data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 16 &&
+             data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             (!('customerPhone' in data) || (data.customerPhone is string && data.customerPhone.size() <= 30)) &&
+             data.kitchenId is string && isValidId(data.kitchenId) &&
+             data.kitchenName is string && data.kitchenName.size() >= 2 && data.kitchenName.size() <= 80 &&
+             data.kitchenOwnerId is string && data.kitchenOwnerId.size() >= 1 && data.kitchenOwnerId.size() <= 128 &&
+             data.kitchenAddress is string && data.kitchenAddress.size() >= 2 && data.kitchenAddress.size() <= 160 &&
+             (!('courierId' in data) || (data.courierId is string && data.courierId.size() >= 1 && data.courierId.size() <= 128)) &&
+             (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 80)) &&
+             (!('courierPhone' in data) || (data.courierPhone is string && data.courierPhone.size() <= 30)) &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 20 &&
+             data.deliveryAddress is string && data.deliveryAddress.size() >= 2 && data.deliveryAddress.size() <= 160 &&
+             data.district is string && data.district.size() >= 1 && data.district.size() <= 60 &&
+             data.paymentMethod in ['cash', 'card'] &&
+             data.fulfillmentType in ['delivery', 'pickup'] &&
+             (!('promoCode' in data) || (data.promoCode is string && data.promoCode.size() <= 24)) &&
+             data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 50000 &&
+             data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 500 &&
+             data.serviceFee is number && data.serviceFee >= 0 && data.serviceFee <= 500 &&
+             data.discount is number && data.discount >= 0 && data.discount <= 5000 &&
+             data.total is number && data.total >= 0 && data.total <= 60000 &&
+             (!('courierNote' in data) || (data.courierNote is string && data.courierNote.size() <= 200)) &&
+             data.status in ['pending', 'accepted', 'preparing', 'ready', 'picked_up', 'delivered', 'cancelled'] &&
+             data.dispatchOpen is bool &&
+             data.handoverPin is string && data.handoverPin.size() >= 4 && data.handoverPin.size() <= 8 &&
+             data.courierProgress is number && data.courierProgress >= 0 && data.courierProgress <= 1 &&
+             data.rated is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrderMessage(data) {
+      return data.orderId is string && isValidId(data.orderId) &&
+             data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+             data.senderRole in ['customer', 'kitchen', 'courier', 'admin'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 4 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCourierProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             data.vehicleType in ['bicycle', 'motorcycle', 'car'] &&
+             data.workZone is string && data.workZone.size() >= 2 && data.workZone.size() <= 80 &&
+             data.online is bool &&
+             data.verified is bool &&
+             data.onTimePercent is int && data.onTimePercent >= 0 && data.onTimePercent <= 100 &&
+             data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+             data.totalDeliveries is int && data.totalDeliveries >= 0 && data.totalDeliveries <= 100000 &&
+             data.walletBalance is number && data.walletBalance >= 0 && data.walletBalance <= 1000000 &&
+             data.codToSettle is number && data.codToSettle >= 0 && data.codToSettle <= 1000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReview(data) {
+      return data.kitchenId is string && isValidId(data.kitchenId) &&
+             data.orderId is string && isValidId(data.orderId) &&
+             data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             (!('comment' in data) || (data.comment is string && data.comment.size() <= 300)) &&
+             data.published is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPayout(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.role in ['kitchen', 'courier'] &&
+             data.amount is number && data.amount > 0 && data.amount <= 500000 &&
+             data.method is string && data.method.size() >= 2 && data.method.size() <= 60 &&
+             data.status in ['pending', 'completed', 'rejected'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // Users (PII-isolated: owner or verified admin)
+    match /users/{userId} {
+      allow get: if (isSignedIn() && isValidId(userId) && request.auth.uid == userId) || isAdmin();
+      allow list: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       (incoming().activeRole in ['customer', 'kitchen', 'courier'] || (incoming().activeRole == 'admin' && isAdmin())) &&
+                       incoming().keys().hasAll(['userId', 'name', 'countryCode', 'countryName', 'currencyCode', 'city', 'activeRole', 'onboardingDone', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'email', 'phone', 'countryCode', 'countryName', 'currencyCode', 'city', 'district', 'address', 'activeRole', 'onboardingDone', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       (request.auth.uid == userId || isAdmin()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (incoming().activeRole in ['customer', 'kitchen', 'courier'] || (incoming().activeRole == 'admin' && isAdmin())) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'phone', 'countryCode', 'countryName', 'currencyCode', 'city', 'district', 'address', 'activeRole', 'onboardingDone', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+
+      match /favorites/{kitchenId} {
+        allow get, list: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+        allow create: if isSignedIn() &&
+                         isValidId(kitchenId) &&
+                         request.auth.uid == userId &&
+                         incoming().kitchenId == kitchenId &&
+                         incoming().keys().hasAll(['kitchenId', 'kitchenName', 'createdAt']) &&
+                         incoming().keys().hasOnly(['kitchenId', 'kitchenName', 'createdAt']) &&
+                         isValidFavoriteKitchen(incoming());
+        allow delete: if isSignedIn() && isValidId(kitchenId) && (request.auth.uid == userId || isAdmin());
+      }
+    }
+
+    // Home Kitchens
+    match /kitchens/{kitchenId} {
+      allow get: if (isSignedIn() && isValidId(kitchenId) && (existing().status == 'active' || existing().ownerId == request.auth.uid)) || isAdmin();
+      allow list: if (isSignedIn() && (resource.data.status == 'active' || resource.data.ownerId == request.auth.uid)) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(kitchenId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       (incoming().verified == false || isAdmin()) &&
+                       incoming().keys().hasAll(['ownerId', 'name', 'description', 'countryCode', 'city', 'district', 'pickupArea', 'status', 'open', 'verified', 'prepMinutesMin', 'prepMinutesMax', 'deliveryFee', 'rating', 'reviewCount', 'imageKey', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'name', 'description', 'countryCode', 'city', 'district', 'pickupArea', 'status', 'open', 'verified', 'prepMinutesMin', 'prepMinutesMax', 'deliveryFee', 'rating', 'reviewCount', 'imageKey', 'imageUri', 'createdAt', 'updatedAt']) &&
+                       isValidKitchen(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(kitchenId) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidKitchen(incoming()) &&
+                       (
+                         (
+                           existing().ownerId == request.auth.uid &&
+                           incoming().verified == existing().verified &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'city', 'district', 'pickupArea', 'status', 'open', 'prepMinutesMin', 'prepMinutesMax', 'deliveryFee', 'imageKey', 'imageUri', 'updatedAt'])
+                         ) ||
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'city', 'district', 'pickupArea', 'status', 'open', 'verified', 'prepMinutesMin', 'prepMinutesMax', 'deliveryFee', 'imageKey', 'imageUri', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isSignedIn() && isValidId(kitchenId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Dishes
+    match /dishes/{dishId} {
+      allow get: if (isSignedIn() && isValidId(dishId) && (existing().available == true || existing().ownerId == request.auth.uid)) || isAdmin();
+      allow list: if (isSignedIn() && (resource.data.available == true || resource.data.ownerId == request.auth.uid)) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(dishId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['kitchenId', 'kitchenName', 'ownerId', 'name', 'description', 'category', 'price', 'availableQuantity', 'portionSize', 'prepMinutes', 'available', 'imageKey', 'rating', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['kitchenId', 'kitchenName', 'ownerId', 'name', 'description', 'ingredients', 'allergens', 'category', 'price', 'availableQuantity', 'portionSize', 'prepMinutes', 'available', 'imageKey', 'imageUri', 'rating', 'createdAt', 'updatedAt']) &&
+                       isValidDish(incoming()) &&
+                       exists(/databases/$(database)/documents/kitchens/$(incoming().kitchenId)) &&
+                       get(/databases/$(database)/documents/kitchens/$(incoming().kitchenId)).data.ownerId == request.auth.uid;
+      allow update: if isSignedIn() &&
+                       isValidId(dishId) &&
+                       (existing().ownerId == request.auth.uid || isAdmin()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().kitchenId == existing().kitchenId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidDish(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'ingredients', 'allergens', 'category', 'price', 'availableQuantity', 'portionSize', 'prepMinutes', 'available', 'imageKey', 'imageUri', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(dishId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Orders (multi-party state machine + admin override)
+    match /orders/{orderId} {
+      allow get: if (isSignedIn() && isValidId(orderId) && (
+        existing().customerId == request.auth.uid ||
+        existing().kitchenOwnerId == request.auth.uid ||
+        ('courierId' in existing() && existing().courierId == request.auth.uid) ||
+        existing().dispatchOpen == true
+      )) || isAdmin();
+      allow list: if (isSignedIn() && (
+        resource.data.customerId == request.auth.uid ||
+        resource.data.kitchenOwnerId == request.auth.uid ||
+        ('courierId' in resource.data && resource.data.courierId == request.auth.uid) ||
+        resource.data.dispatchOpen == true
+      )) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       incoming().customerId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       incoming().rated == false &&
+                       !('courierId' in incoming()) &&
+                       incoming().keys().hasAll(['orderNumber', 'customerId', 'customerName', 'kitchenId', 'kitchenName', 'kitchenOwnerId', 'kitchenAddress', 'items', 'deliveryAddress', 'district', 'paymentMethod', 'fulfillmentType', 'subtotal', 'deliveryFee', 'serviceFee', 'discount', 'total', 'status', 'dispatchOpen', 'handoverPin', 'courierProgress', 'rated', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['orderNumber', 'customerId', 'customerName', 'customerPhone', 'kitchenId', 'kitchenName', 'kitchenOwnerId', 'kitchenAddress', 'items', 'deliveryAddress', 'district', 'paymentMethod', 'fulfillmentType', 'promoCode', 'subtotal', 'deliveryFee', 'serviceFee', 'discount', 'total', 'courierNote', 'status', 'dispatchOpen', 'handoverPin', 'courierProgress', 'rated', 'createdAt', 'updatedAt']) &&
+                       isValidOrder(incoming()) &&
+                       exists(/databases/$(database)/documents/kitchens/$(incoming().kitchenId)) &&
+                       get(/databases/$(database)/documents/kitchens/$(incoming().kitchenId)).data.ownerId == incoming().kitchenOwnerId;
+
+      allow update: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidOrder(incoming()) &&
+                       incoming().customerId == existing().customerId &&
+                       incoming().kitchenId == existing().kitchenId &&
+                       incoming().kitchenOwnerId == existing().kitchenOwnerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Admin full lifecycle override
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dispatchOpen', 'courierProgress', 'updatedAt'])
+                         ) ||
+                         // Action 1: Customer rates a delivered order
+                         (
+                           existing().customerId == request.auth.uid &&
+                           existing().status == 'delivered' &&
+                           existing().rated == false &&
+                           incoming().rated == true &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['rated', 'updatedAt'])
+                         ) ||
+                         // All non-rating updates require non-terminal order status
+                         (
+                           !(existing().status in ['delivered', 'cancelled']) && (
+                             // Action 2: Customer cancels pending or accepted order
+                             (
+                               existing().customerId == request.auth.uid &&
+                               existing().status in ['pending', 'accepted'] &&
+                               incoming().status == 'cancelled' &&
+                               incoming().dispatchOpen == false &&
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dispatchOpen', 'updatedAt'])
+                             ) ||
+                             // Action 3: Customer switches unassigned delivery order to self-pickup
+                             (
+                               existing().customerId == request.auth.uid &&
+                               existing().fulfillmentType == 'delivery' &&
+                               !('courierId' in existing()) &&
+                               existing().status in ['pending', 'accepted', 'preparing', 'ready'] &&
+                               incoming().fulfillmentType == 'pickup' &&
+                               incoming().dispatchOpen == false &&
+                               incoming().deliveryFee == 0 &&
+                               incoming().diff(existing()).affectedKeys().hasOnly(['fulfillmentType', 'dispatchOpen', 'deliveryFee', 'total', 'updatedAt'])
+                             ) ||
+                             // Action 4: Kitchen owner manages order lifecycle
+                             (
+                               existing().kitchenOwnerId == request.auth.uid &&
+                               incoming().status in ['accepted', 'preparing', 'ready', 'picked_up', 'delivered', 'cancelled'] &&
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dispatchOpen', 'updatedAt'])
+                             ) ||
+                             // Action 5: Courier claims open delivery job
+                             (
+                               existing().dispatchOpen == true &&
+                               existing().fulfillmentType == 'delivery' &&
+                               !('courierId' in existing()) &&
+                               incoming().courierId == request.auth.uid &&
+                               incoming().dispatchOpen == false &&
+                               incoming().diff(existing()).affectedKeys().hasOnly(['courierId', 'courierName', 'courierPhone', 'dispatchOpen', 'updatedAt'])
+                             ) ||
+                             // Action 6: Assigned courier updates trip status and progress
+                             (
+                               ('courierId' in existing()) &&
+                               existing().courierId == request.auth.uid &&
+                               incoming().courierId == existing().courierId &&
+                               incoming().status in ['picked_up', 'delivered'] &&
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'courierProgress', 'updatedAt'])
+                             )
+                           )
+                         )
+                       );
+      allow delete: if isAdmin() && isValidId(orderId);
+
+      match /messages/{messageId} {
+        allow get: if (isSignedIn() && isValidId(orderId) && isValidId(messageId) && (request.auth.uid in existing().participantUids)) || isAdmin();
+        allow list: if (isSignedIn() && (request.auth.uid in resource.data.participantUids)) || isAdmin();
+        allow create: if isSignedIn() &&
+                         isValidId(orderId) &&
+                         isValidId(messageId) &&
+                         incoming().senderId == request.auth.uid &&
+                         incoming().orderId == orderId &&
+                         (incoming().senderRole in ['customer', 'kitchen', 'courier'] || (incoming().senderRole == 'admin' && isAdmin())) &&
+                         (request.auth.uid in incoming().participantUids) &&
+                         incoming().keys().hasAll(['orderId', 'senderId', 'senderName', 'senderRole', 'text', 'participantUids', 'createdAt']) &&
+                         incoming().keys().hasOnly(['orderId', 'senderId', 'senderName', 'senderRole', 'text', 'participantUids', 'createdAt']) &&
+                         isValidOrderMessage(incoming()) &&
+                         exists(/databases/$(database)/documents/orders/$(orderId)) &&
+                         (
+                           isAdmin() ||
+                           get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid ||
+                           get(/databases/$(database)/documents/orders/$(orderId)).data.kitchenOwnerId == request.auth.uid ||
+                           ('courierId' in get(/databases/$(database)/documents/orders/$(orderId)).data &&
+                            get(/databases/$(database)/documents/orders/$(orderId)).data.courierId == request.auth.uid)
+                         );
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // Couriers (owner or verified admin)
+    match /couriers/{courierId} {
+      allow get: if (isSignedIn() && isValidId(courierId) && request.auth.uid == courierId) || isAdmin();
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(courierId) &&
+                       request.auth.uid == courierId &&
+                       incoming().userId == request.auth.uid &&
+                       (incoming().verified == false || isAdmin()) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'vehicleType', 'workZone', 'online', 'verified', 'onTimePercent', 'rating', 'totalDeliveries', 'walletBalance', 'codToSettle', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'vehicleType', 'workZone', 'online', 'verified', 'onTimePercent', 'rating', 'totalDeliveries', 'walletBalance', 'codToSettle', 'createdAt', 'updatedAt']) &&
+                       isValidCourierProfile(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(courierId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidCourierProfile(incoming()) &&
+                       (
+                         (
+                           request.auth.uid == courierId &&
+                           incoming().verified == existing().verified &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'vehicleType', 'workZone', 'online', 'totalDeliveries', 'walletBalance', 'codToSettle', 'updatedAt'])
+                         ) ||
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'vehicleType', 'workZone', 'online', 'verified', 'totalDeliveries', 'walletBalance', 'codToSettle', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isAdmin() && isValidId(courierId);
+    }
+
+    // Reviews
+    match /reviews/{reviewId} {
+      allow get: if (isSignedIn() && isValidId(reviewId) && (existing().published == true || existing().authorId == request.auth.uid)) || isAdmin();
+      allow list: if (isSignedIn() && (resource.data.published == true || resource.data.authorId == request.auth.uid)) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(reviewId) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().published == true &&
+                       incoming().keys().hasAll(['kitchenId', 'orderId', 'authorId', 'authorName', 'rating', 'published', 'createdAt']) &&
+                       incoming().keys().hasOnly(['kitchenId', 'orderId', 'authorId', 'authorName', 'rating', 'comment', 'published', 'createdAt']) &&
+                       isValidReview(incoming()) &&
+                       exists(/databases/$(database)/documents/orders/$(incoming().orderId)) &&
+                       get(/databases/$(database)/documents/orders/$(incoming().orderId)).data.customerId == request.auth.uid;
+      allow update, delete: if isSignedIn() && isValidId(reviewId) && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // Payout Requests (owner read/create; admin approve/reject/delete)
+    match /payouts/{payoutId} {
+      allow get: if (isSignedIn() && isValidId(payoutId) && existing().userId == request.auth.uid) || isAdmin();
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(payoutId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       incoming().keys().hasAll(['userId', 'role', 'amount', 'method', 'status', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'role', 'amount', 'method', 'status', 'createdAt']) &&
+                       isValidPayout(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(payoutId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().role == existing().role &&
+                       incoming().amount == existing().amount &&
+                       incoming().method == existing().method &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidPayout(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(payoutId);
+    }
+  }
+}
